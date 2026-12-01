@@ -38,9 +38,11 @@ export async function POST(request: Request) {
   }
   const input = body as Record<string, unknown>;
 
-  // 2. Honeypot: real people never see or fill the hidden "website" field.
+  // 2. Honeypot: real people never see or fill the hidden "hp_check" field.
   //    Pretend it worked so bots learn nothing, but store nothing.
-  if (typeof input.website === "string" && input.website.trim() !== "") {
+  //    Log it (no personal data) so a discarded lead is never invisible.
+  if (typeof input.hp_check === "string" && input.hp_check.trim() !== "") {
+    console.warn("[POST /api/leads] honeypot filled; submission discarded");
     return json({ ok: true }, 201);
   }
 

@@ -89,8 +89,9 @@ export function ContactForm() {
       const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // "website" is the honeypot field. Humans never see it, so it stays empty.
-        body: JSON.stringify({ ...values, website: String(form.get("website") ?? "") }),
+        // "hp_check" is the honeypot field. Humans never see it, so it stays empty.
+        // (Deliberately not named "website"/"url": browsers autofill those.)
+        body: JSON.stringify({ ...values, hp_check: String(form.get("hp_check") ?? "") }),
       });
       const data = (await response.json().catch(() => null)) as {
         ok?: boolean;
@@ -144,10 +145,20 @@ export function ContactForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5" aria-busy={submitting}>
-      {/* Honeypot: hidden from people and assistive tech, tempting to bots. */}
+      {/* Honeypot: hidden from people and assistive tech, tempting to bots.
+          The name avoids words browsers autofill (website, url, phone, address). */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="website">Leave this field empty</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <label htmlFor="hp_check">Leave this field empty</label>
+        <input
+          id="hp_check"
+          name="hp_check"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-form-type="other"
+        />
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
